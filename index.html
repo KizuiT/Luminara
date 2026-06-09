@@ -1,0 +1,1938 @@
+<!-- 
+  AI Chat App
+  List every Features in this code: 
+  - Unrestricted Mode
+  - Narrator Mode Toggle (integrated in chat)
+  - Image Generation (using Character Description)
+  - Regenerate Response
+  - Streaming Text Response
+  - Dark Mode (Improved UI)
+  - Custom Character Creation (Name, Gender, Description, System Prompt, First Message, Pre-instruction, Reminder)
+  - User Profile Editing
+  - Sidebar Contact List
+  - Main Menu (Settings, Profile, Import/Export) accessed via sidebar button
+  - Chat bubble actions (Continue, Edit, Regenerate, Custom Regenerate, Delete)
+  - AI Settings (Tone, Length, Creativity, Unrestricted Mode)
+  - Quick Actions (Character Initiate, User Simulate, Narrator)
+  - Responsive design for desktop and mobile
+  - Create Character from URL (Auto-fill data) + Optional Instructions
+  - Image Generation from Chat Context (Auto-summarize)
+  - Character List Window with Card View and Actions (Start Chat, Export, Edit, Delete)
+  - Import Character JSON file in character creation
+  - Image Overflow Fix (Max-height constraints + Aspect Ratio preservation)
+  - Dual Image Generation (1:1 and 16:9) in a single Carousel Bubble
+  - Toggle Prompt Button for Image Bubbles
+  - Quick AI Settings Access (Slider Panel)
+  - Enhanced Image Generation UI
+  - AI Context Window (System + User + Chat Context)
+  - Smart Message Summarization for Image Prompts
+  - Character Creation Quick Edit Button (Inline)
+  - Character List Sorting & Filtering (Name, Created Date)
+  - Settings Persistence (LocalStorage)
+  - UI & Performance Improvements
+  - 60-30-10 Color Rule (60% neutral BG, 30% surfaces, 10% action)
+  - WCAG AA Accessibility (4.5:1 contrast ratio on chat bubbles)
+  - TIME SKIP / REWIND
+  - CHARACTER AVATAR
+-->
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luminara — AI Roleplay</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="splash-screen">
+        <div class="splash-logo">
+          <i class="bi bi-stars" style="font-size: 32px"></i>
+        </div>
+        <div
+          style="
+            color: var(--t1);
+            font-weight: 600;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+          "
+        >
+          Luminara
+        </div>
+      </div>
+      <!-- ═══ SIDEBAR ═══ -->
+      <div id="sidebar">
+        <div id="main-menu">
+          <div class="menu-header">
+            <button class="icon-btn" id="close-menu-btn">
+              <i class="bi bi-arrow-left-circle" style="font-size: 18px"></i>
+            </button>
+            <span class="menu-header-title">Menu</span>
+          </div>
+          <div
+            class="menu-user"
+            id="menu-user-row"
+            onclick="openProfileModal()"
+          >
+            <div class="menu-user-av" id="menu-user-av">
+              <i class="bi bi-person-circle" style="font-size: 20px"></i>
+            </div>
+            <div>
+              <div class="menu-user-name" id="menu-user-name">My Account</div>
+              <div class="menu-user-sub">Edit profile</div>
+            </div>
+          </div>
+          <div class="menu-list">
+            <div class="menu-item" id="menu-create-char">
+              <div
+                class="menu-item-icon"
+                style="
+                  background: color-mix(
+                    in srgb,
+                    var(--primary-500) 12%,
+                    transparent
+                  );
+                "
+              >
+                <i class="bi bi-person-plus" style="font-size: 20px"></i>
+              </div>
+              <div>
+                <div class="menu-item-text">New Character</div>
+                <div class="menu-item-sub">Create AI persona</div>
+              </div>
+            </div>
+            <div class="menu-item" id="menu-char-list">
+              <div
+                class="menu-item-icon"
+                style="
+                  background: color-mix(
+                    in srgb,
+                    var(--secondary-400) 10%,
+                    transparent
+                  );
+                "
+              >
+                <i class="bi bi-people" style="font-size: 20px"></i>
+              </div>
+              <div>
+                <div class="menu-item-text">All Characters</div>
+                <div class="menu-item-sub">Manage personas</div>
+              </div>
+            </div>
+            <div class="menu-item" id="menu-ai-settings">
+              <div class="menu-item-icon" style="background: var(--bg-2)">
+                <i class="bi bi-stars" style="font-size: 20px"></i>
+              </div>
+              <div>
+                <div class="menu-item-text">AI Settings</div>
+                <div class="menu-item-sub">Style, tokens, behavior</div>
+              </div>
+            </div>
+            <div class="menu-divider"></div>
+            <div class="menu-item" id="menu-settings">
+              <div class="menu-item-icon" style="background: var(--bg-hover)">
+                <i class="bi bi-gear" style="font-size: 20px"></i>
+              </div>
+              <div>
+                <div class="menu-item-text">Settings</div>
+                <div class="menu-item-sub">Theme &amp; data</div>
+              </div>
+            </div>
+            <div class="menu-item" id="menu-import">
+              <div class="menu-item-icon" style="background: var(--bg-hover)">
+                <i class="bi bi-cloud-arrow-down" style="font-size: 20px"></i>
+              </div>
+              <div>
+                <div class="menu-item-text">Import</div>
+                <div class="menu-item-sub">Load characters</div>
+              </div>
+            </div>
+            <div class="menu-item" id="menu-export">
+              <div class="menu-item-icon" style="background: var(--bg-hover)">
+                <i class="bi bi-cloud-arrow-up" style="font-size: 20px"></i>
+              </div>
+              <div>
+                <div class="menu-item-text">Export</div>
+                <div class="menu-item-sub">Backup chats</div>
+              </div>
+            </div>
+            <div class="menu-item" id="menu-theme">
+              <div
+                class="menu-item-icon"
+                style="background: var(--bg-hover)"
+                id="theme-icon-wrap"
+              >
+                <i class="bi bi-moon-stars" style="font-size: 20px"></i>
+              </div>
+              <div>
+                <div class="menu-item-text">Toggle Theme</div>
+                <div class="menu-item-sub" id="theme-sub-text">
+                  Switch to Light
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-header">
+          <div class="sb-brand">
+            <div class="sb-logo" id="user-avatar-btn">
+              <i class="bi bi-person-circle" style="font-size: 20px"></i>
+            </div>
+            <span class="sb-title"
+              >Luminara<span class="brand-glow">.</span></span
+            >
+          </div>
+          <div class="sb-actions">
+            <button class="icon-btn" id="sidebar-fab" title="New Chat">
+              <i class="bi bi-chat-heart" style="font-size: 20px"></i>
+            </button>
+            <button class="icon-btn" id="main-menu-btn" title="Menu">
+              <i class="bi bi-three-dots-vertical" style="font-size: 20px"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="sb-search">
+          <div class="search-wrap">
+            <i
+              class="bi bi-search"
+              style="font-size: 12px; color: var(--primary-300)"
+            ></i>
+            <input
+              type="text"
+              id="search-contacts"
+              placeholder="Search or start new chat…"
+            />
+          </div>
+        </div>
+
+        <div class="sb-tabs">
+          <div class="sb-tab active" data-tab="all">All</div>
+          <div class="sb-tab" data-tab="favorites">Pinned</div>
+        </div>
+
+        <div class="contact-list" id="contact-list"></div>
+        <button class="sb-fab" id="new-chat-btn" title="Characters">
+          <i class="bi bi-grid-fill" style="font-size: 24px"></i>
+        </button>
+      </div>
+
+      <!-- ═══ CHAT AREA ═══ -->
+      <div id="chat-area" class="no-chat">
+        <div id="chat-header">
+          <div class="chat-header-top">
+            <div class="ch-left">
+              <button class="icon-btn mobile-back" id="back-btn">
+                <i
+                  class="bi bi-arrow-left"
+                  style="font-size: 20px; color: var(--primary-200)"
+                ></i>
+              </button>
+              <div class="ch-av" id="chat-avatar-btn"></div>
+              <div class="ch-meta">
+                <div class="ch-name" id="chat-char-name">Select a chat</div>
+                <div class="ch-status" id="chat-char-status">online</div>
+              </div>
+            </div>
+            <div class="ch-actions">
+              <span id="memory-indicator" class="memory-badge"></span>
+              <button class="nar-btn" id="nar-toggle">
+                <i class="bi bi-chat-text" style="font-size: 20px"></i>
+                Narrator
+              </button>
+              <button
+                class="icon-btn mobile-anim-btn"
+                id="mobile-anim-toggle"
+                title="Toggle Animations"
+              >
+                <i class="bi bi-sparkles" style="font-size: 20px"></i>
+              </button>
+              <button class="icon-btn" id="chat-search-btn" title="Search">
+                <i class="bi bi-search" style="font-size: 20px"></i>
+              </button>
+              <button
+                class="icon-btn"
+                id="image-gen-btn"
+                title="Generate Image"
+              >
+                <i class="bi bi-image" style="font-size: 20px"></i>
+              </button>
+              <button class="icon-btn" id="chat-bulk-btn" title="Bulk Select">
+                <i class="bi bi-check-square" style="font-size: 20px"></i>
+              </button>
+              <button
+                class="icon-btn"
+                id="chat-info-btn"
+                title="Character Info"
+              >
+                <i class="bi bi-info-circle" style="font-size: 20px"></i>
+              </button>
+              <button class="icon-btn" id="chat-more-btn" title="More">
+                <i
+                  class="bi bi-three-dots-vertical"
+                  style="font-size: 20px"
+                ></i>
+              </button>
+            </div>
+          </div>
+          <div
+            id="bulk-action-bar"
+            class="bulk-header-bar"
+            style="display: none"
+          >
+            <div class="bulk-info">
+              <span id="bulk-selected-count">No messages selected</span>
+            </div>
+            <div class="bulk-btns">
+              <button
+                type="button"
+                class="bulk-action-btn"
+                id="bulk-select-all-btn"
+              >
+                Select All
+              </button>
+              <button type="button" class="bulk-action-btn" id="bulk-clear-btn">
+                Clear
+              </button>
+              <button
+                type="button"
+                class="bulk-action-btn danger"
+                id="bulk-delete-btn"
+              >
+                Delete
+              </button>
+              <button
+                type="button"
+                class="bulk-action-btn"
+                id="bulk-cancel-btn"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="chat-toolbar">
+          <div class="qa-chip" data-action="char">
+            <i class="bi bi-chat-left" style="font-size: 10px"></i>
+            Character
+          </div>
+          <div class="qa-chip" data-action="nar">
+            <i class="bi bi-book" style="font-size: 10px"></i>
+            Narrator
+          </div>
+          <div class="qa-chip" data-action="user">
+            <i class="bi bi-person" style="font-size: 10px"></i>
+            As User
+          </div>
+          <div class="qa-chip" data-action="img">
+            <i class="bi bi-image" style="font-size: 10px"></i>
+            Image
+          </div>
+          <button class="pin-btn" id="toolbar-pin-btn" title="Pin toolbar">
+            <i class="bi bi-pin-angle" style="font-size: 10px"></i>
+          </button>
+        </div>
+
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="chat-inner" id="chat-messages">
+            <div class="welcome-screen">
+              <div class="welcome-icon">
+                <i class="bi bi-gem" style="font-size: 30px"></i>
+              </div>
+              <h2>Welcome to Luminara</h2>
+              <p>
+                Choose a character from the sidebar, or create one to begin your
+                story.
+              </p>
+              <div class="welcome-badge">
+                <i class="bi bi-lock" style="font-size: 20px"></i>
+                End-to-end encrypted roleplay
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="stb" title="Scroll to bottom">
+          <i class="bi bi-chevron-down" style="font-size: 20px"></i>
+          <div class="stb-count" id="stb-count" style="display: none"></div>
+        </button>
+
+        <div id="chat-input-area">
+          <div class="slash-popup" id="slash-popup">
+            <div class="slash-head">Commands</div>
+            <div class="slash-item" data-cmd="/char">
+              <div
+                class="slash-icon"
+                style="
+                  background: color-mix(
+                    in srgb,
+                    var(--primary-500) 12%,
+                    transparent
+                  );
+                  color: var(--primary);
+                "
+              >
+                <i class="bi bi-chat-left" style="font-size: 10px"></i>
+              </div>
+              <div>
+                <div class="slash-cmd">/char</div>
+                <div class="slash-desc">Character initiates or replies</div>
+              </div>
+            </div>
+            <div class="slash-item" data-cmd="/nar">
+              <div
+                class="slash-icon"
+                style="
+                  background: color-mix(
+                    in srgb,
+                    var(--secondary-400) 10%,
+                    transparent
+                  );
+                  color: var(--blue);
+                "
+              >
+                <i class="bi bi-book" style="font-size: 10px"></i>
+              </div>
+              <div>
+                <div class="slash-cmd">/nar</div>
+                <div class="slash-desc">Third-person narrator</div>
+              </div>
+            </div>
+            <div class="slash-item" data-cmd="/user">
+              <div
+                class="slash-icon"
+                style="background: var(--bg-2); color: var(--amber)"
+              >
+                <i class="bi bi-person" style="font-size: 10px"></i>
+              </div>
+              <div>
+                <div class="slash-cmd">/user</div>
+                <div class="slash-desc">AI generates your response</div>
+              </div>
+            </div>
+            <div class="slash-item" data-cmd="/img">
+              <div
+                class="slash-icon"
+                style="
+                  background: color-mix(
+                    in srgb,
+                    var(--accent-500) 10%,
+                    transparent
+                  );
+                  color: var(--rose);
+                "
+              >
+                <i class="bi bi-image" style="font-size: 10px"></i>
+              </div>
+              <div>
+                <div class="slash-cmd">/img</div>
+                <div class="slash-desc">Generate scene image</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-wrap">
+            <div id="reply-preview">
+              <div class="rp-top">
+                <span class="rp-name" id="reply-name">Name</span>
+                <div class="rp-close" onclick="cancelReply()">
+                  <i class="bi bi-x" style="font-size: 10px"></i>
+                </div>
+              </div>
+              <div class="rp-text" id="reply-text">…</div>
+            </div>
+            <div class="input-row">
+              <button class="attach-btn" id="attach-btn" title="Attach">
+                <i class="bi bi-paperclip" style="font-size: 20px"></i>
+              </button>
+              <textarea
+                id="chat-input"
+                rows="1"
+                placeholder="Message…"
+              ></textarea>
+            </div>
+          </div>
+
+          <button class="send-btn" id="send-btn" disabled>
+            <i class="bi bi-mic mic-icon"></i>
+            <i class="bi bi-send-fill send-icon" style="font-size: 20px"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- universal modal -->
+      <div class="overlay" id="modal-adv-wizard">
+        <div class="modal" style="max-width: 650px">
+          <div class="modal-hd">
+            <span class="modal-title" id="adv-title"></span>
+            <button class="modal-close" data-close="modal-adv-wizard">
+              <i class="bi bi-x" style="font-size: 24px"></i>
+            </button>
+          </div>
+          <div class="adv-step-bar" id="adv-step-bar"></div>
+          <div class="modal-body" id="adv-body" style="min-height: 300px"></div>
+          <div class="modal-ft" id="adv-footer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTX MENU -->
+    <div class="ctx-menu" id="chat-ctx-menu">
+      <div class="ctx-item" id="ctx-toggle-narrator">
+        <i class="bi bi-book"></i>
+        Toggle Narrator
+      </div>
+      <div class="ctx-item" id="ctx-toggle-animations">
+        <i class="bi bi-magic"></i>
+        Toggle Animations
+      </div>
+      <div class="ctx-item" id="ctx-search-chat">
+        <i class="bi bi-search"></i>
+        Search Chat
+      </div>
+      <div class="ctx-item" id="ctx-image-gen">
+        <i class="bi bi-image"></i>
+        Generate Image
+      </div>
+      <div class="ctx-item" id="ctx-bulk-select">
+        <i class="bi bi-check2-square"></i>
+        Bulk Select
+      </div>
+      <div class="ctx-item" id="ctx-char-info">
+        <i class="bi bi-info-circle"></i>
+        Character Info
+      </div>
+      <div class="ctx-divider"></div>
+      <div class="ctx-item" id="ctx-edit-char">
+        <i class="bi bi-pencil-square"></i>
+        Edit Character
+      </div>
+      <div class="ctx-item" id="ctx-clear-chat">
+        <i class="bi bi-eraser"></i>
+        Clear Chat
+      </div>
+      <div class="ctx-divider"></div>
+      <div class="ctx-item" id="ctx-export-char">
+        <i class="bi bi-box-arrow-up"></i>
+        Export Character
+      </div>
+      <div class="ctx-item danger" id="ctx-delete-char">
+        <i class="bi bi-trash"></i>
+        Delete Character
+      </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- CHARACTER LIST MODAL -->
+    <div class="overlay" id="modal-char-list">
+      <div class="modal">
+        <div class="modal-hd">
+          <span class="modal-title">Characters</span
+          ><button class="modal-close" data-close="modal-char-list">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="char-grid" id="char-list-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE/EDIT CHARACTER MODAL -->
+    <div class="overlay" id="modal-char-create">
+      <div class="modal">
+        <div class="modal-hd">
+          <span class="modal-title" id="char-modal-title">Create Character</span
+          ><button class="modal-close" data-close="modal-char-create">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-tabs" id="char-modal-tabs">
+          <div
+            class="modal-tab active"
+            onclick="switchCharTab('char-tab-general')"
+          >
+            General<span class="tab-dot" id="tab-dot-general"></span>
+          </div>
+          <div class="modal-tab" onclick="switchCharTab('char-tab-ai')">
+            AI Persona<span class="tab-dot" id="tab-dot-ai"></span>
+          </div>
+          <div class="modal-tab" onclick="switchCharTab('char-tab-lore')">
+            Lorebook
+          </div>
+          <div class="modal-tab" onclick="switchCharTab('char-tab-tools')">
+            Import
+          </div>
+        </div>
+        <div class="modal-body">
+          <!-- General -->
+          <div class="tab-pane active" id="char-tab-general">
+            <div class="av-zone" id="av-zone">
+              <input
+                type="file"
+                id="av-file-input"
+                accept="image/*"
+                style="display: none"
+              />
+              <div class="av-preview" id="av-preview"><span>?</span></div>
+              <div class="av-hint">Drop image or click to upload</div>
+              <div class="av-sub">PNG, JPG, WEBP · max 5MB</div>
+              <div class="av-or">
+                <div class="av-or-line"></div>
+                <span class="av-or-text">or URL</span>
+                <div class="av-or-line"></div>
+              </div>
+              <div class="av-url-row" onclick="event.stopPropagation()">
+                <input
+                  type="text"
+                  id="char-avatar-url"
+                  placeholder="https://example.com/image.jpg"
+                />
+                <button
+                  class="btn btn-secondary"
+                  id="av-url-load-btn"
+                  style="
+                    height: 36px;
+                    min-height: 36px;
+                    padding: 0 12px;
+                    font-size: 12px;
+                  "
+                >
+                  Load
+                </button>
+              </div>
+              <div class="av-ai-row">
+                <button class="ai-gen-btn" id="av-ai-gen-btn" type="button">
+                  <i class="bi bi-stars"></i>
+                  AI Generate Avatar
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Name *</label
+              ><input
+                type="text"
+                id="char-name"
+                class="form-input"
+                placeholder="Character name…"
+              />
+              <div class="form-err" id="char-name-error">
+                Please enter a character name
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <div class="gender-seg" id="gender-row">
+                <div class="gender-opt" onclick="selectGender('Female', this)">
+                  Female
+                </div>
+                <div class="gender-opt" onclick="selectGender('Male', this)">
+                  Male
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 6px;
+                "
+              >
+                <label class="form-label" style="margin-bottom: 0"
+                  >Physical Appearance</label
+                >
+                <button
+                  class="btn-mini-gen"
+                  id="btn-gen-appearance-basic"
+                  onclick="genDetailedAppearance('basic', this)"
+                  title="Generate detailed appearance"
+                >
+                  <i class="bi bi-stars"></i>
+                </button>
+              </div>
+              <div class="ta-wrap">
+                <textarea
+                  id="char-appearance"
+                  class="form-textarea"
+                  placeholder="Height, hair, eyes, outfit, distinguishing features…"
+                  style="padding-bottom: 24px; min-height: 80px"
+                ></textarea>
+                <span class="ta-count" id="char-app-counter">0</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Personality / Background</label>
+              <div class="ta-wrap">
+                <textarea
+                  id="char-description"
+                  class="form-textarea"
+                  placeholder="Traits, history, goals, quirks…"
+                  style="padding-bottom: 24px; min-height: 80px"
+                ></textarea>
+                <span class="ta-count" id="char-desc-counter">0</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 6px;
+                "
+              >
+                <label class="form-label" style="margin-bottom: 0"
+                  >Opening Message</label
+                >
+                <button
+                  class="btn-mini-gen"
+                  id="btn-gen-first-msg-basic"
+                  onclick="regenEditorFirstMsg('basic', this)"
+                  title="Regenerate with AI"
+                >
+                  <i class="bi bi-stars"></i>
+                </button>
+              </div>
+              <textarea
+                id="char-first-message"
+                class="form-textarea"
+                placeholder="Opening line when chat begins…"
+                style="min-height: 56px"
+              ></textarea>
+            </div>
+          </div>
+          <!-- AI Persona -->
+          <div class="tab-pane" id="char-tab-ai">
+            <div class="form-group">
+              <label class="form-label">System Prompt</label>
+              <div class="ta-wrap">
+                <textarea
+                  id="char-system-prompt"
+                  class="form-textarea"
+                  placeholder="You are [name], a…"
+                  style="min-height: 110px; padding-bottom: 24px"
+                ></textarea
+                ><span class="ta-count" id="char-sys-counter">0</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reminder (appended each turn)</label
+              ><textarea
+                id="char-reminder"
+                class="form-textarea"
+                placeholder="Always stay in character…"
+                style="min-height: 56px"
+              ></textarea>
+            </div>
+            <div class="scenario-hint">
+              Define the world, context, and circumstances for this character's
+              story.
+            </div>
+            <div class="scenario-hd">
+              <label class="form-label" style="margin: 0">Scenario</label>
+              <button class="autofill-btn" id="scenario-gen-btn">
+                <i class="bi bi-stars"></i>
+                Auto-Fill Fields
+              </button>
+            </div>
+            <div class="form-group" style="margin-top: 8px">
+              <textarea
+                id="char-scenario"
+                class="form-textarea"
+                placeholder="Describe the setting, situation, and story premise…"
+                style="min-height: 90px"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">User's Role</label
+              ><input
+                type="text"
+                id="char-user-role"
+                class="form-input"
+                placeholder="e.g. A detective investigating the case…"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tone / Genre</label>
+              <input type="hidden" id="char-scenario-tone" />
+              <div
+                class="genre-input-container"
+                style="display: flex; flex-direction: column; gap: 8px"
+              >
+                <div
+                  id="char-genre-tags"
+                  style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 6px;
+                    min-height: 28px;
+                    padding: 6px;
+                    border-radius: var(--r-sm);
+                    background: var(--bg-2);
+                    border: 1px solid var(--border);
+                  "
+                ></div>
+                <div style="display: flex; gap: 6px">
+                  <input
+                    type="text"
+                    id="char-custom-genre-input"
+                    class="form-input"
+                    placeholder="Type a custom genre & press Enter..."
+                    style="flex: 1"
+                    onkeydown="
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        addCustomGenreBasic();
+                      }
+                    "
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="addCustomGenreBasic()"
+                    style="padding: 0 12px; font-size: 12px; flex-shrink: 0"
+                  >
+                    Add
+                  </button>
+                </div>
+                <div
+                  id="char-predefined-genres"
+                  style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 6px;
+                    margin-top: 2px;
+                  "
+                ></div>
+              </div>
+            </div>
+          </div>
+          <!-- Scenario -->
+          <div class="tab-pane" id="char-tab-scenario"></div>
+          <!-- Lorebook -->
+          <div class="tab-pane" id="char-tab-lore">
+            <div style="margin-bottom: 12px">
+              <span
+                style="
+                  font-size: 11.5px;
+                  color: var(--t3);
+                  line-height: 1.45;
+                  display: block;
+                  margin-bottom: 10px;
+                "
+              >
+                Lorebook entries dynamically inject context memory (locations,
+                magic, history, relationships) directly into the AI's prompt
+                when trigger keywords are mentioned in recent chat messages.
+              </span>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                onclick="addLorebookEntryUI()"
+                style="
+                  margin-bottom: 12px;
+                  width: 100%;
+                  justify-content: center;
+                  gap: 5px;
+                  min-height: 34px;
+                  font-size: 12px;
+                "
+              >
+                <i class="bi bi-plus-circle"></i>
+                Add New Lorebook Entry
+              </button>
+            </div>
+            <div
+              id="lorebook-entries-container"
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                max-height: 340px;
+                overflow-y: auto;
+                padding-right: 4px;
+              "
+            >
+              <!-- Entries populated dynamically -->
+            </div>
+          </div>
+          <!-- Import -->
+          <div class="tab-pane" id="char-tab-tools">
+            <div class="import-btns">
+              <button class="import-btn" id="import-from-json">
+                <i class="bi bi-file-earmark-code" style="font-size: 36px"></i
+                >Import JSON
+              </button>
+              <button class="import-btn" id="import-from-url">
+                <i class="bi bi-globe" style="font-size: 36px"></i>Import URL
+              </button>
+              <button class="import-btn" id="import-from-text">
+                <i class="bi bi-file-earmark" style="font-size: 36px"></i>Import
+                Text
+              </button>
+              <button class="import-btn" id="import-from-tags">
+                <i class="bi bi-tags" style="font-size: 36px"></i>From Tags
+              </button>
+            </div>
+            <div class="url-import-section" id="url-import-section">
+              <div class="form-group">
+                <label class="form-label">Character URL</label
+                ><input
+                  type="text"
+                  id="char-url"
+                  class="form-input"
+                  placeholder="https://character.ai/…"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Extra Instructions</label
+                ><textarea
+                  id="char-url-instructions"
+                  class="form-textarea"
+                  placeholder="Specific details to extract…"
+                  style="min-height: 56px"
+                ></textarea>
+              </div>
+              <button
+                class="btn btn-primary"
+                id="fetch-url-btn"
+                style="width: 100%; justify-content: center"
+              >
+                <i class="bi bi-arrow-bar-up"></i>Fetch &amp; Analyze
+              </button>
+              <div id="url-fetch-av-feedback"></div>
+            </div>
+            <div class="text-import-section" id="text-import-section">
+              <div class="form-group">
+                <label class="form-label">Plain Text / Character Details</label>
+                <textarea
+                  id="char-plain-text"
+                  class="form-textarea"
+                  placeholder="Paste any character details, raw wiki text, or descriptions here..."
+                  style="min-height: 120px"
+                ></textarea>
+              </div>
+              <button
+                class="btn btn-primary"
+                id="analyze-text-btn"
+                style="width: 100%; justify-content: center"
+              >
+                <i class="bi bi-stars"></i>Read &amp; Generate Profile
+              </button>
+            </div>
+            <div class="tags-import-section" id="tags-import-section">
+              <div class="form-group">
+                <label class="form-label">Character Tags / Keywords</label>
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div
+                    id="char-import-tags-display"
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 6px;
+                      min-height: 28px;
+                      padding: 6px;
+                      border-radius: var(--r-sm);
+                      background: var(--bg-2);
+                      border: 1px solid var(--border);
+                    "
+                  >
+                    <span
+                      style="
+                        font-size: 12px;
+                        color: var(--t3);
+                        padding: 4px 6px;
+                        user-select: none;
+                      "
+                      >No tags added</span
+                    >
+                  </div>
+                  <div style="display: flex; gap: 6px">
+                    <input
+                      type="text"
+                      id="char-import-tag-input"
+                      class="form-input"
+                      placeholder="e.g. tsundere, elf, magic..."
+                      style="flex: 1"
+                      onkeydown="
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          addImportTag();
+                        }
+                      "
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      onclick="addImportTag()"
+                      style="padding: 0 12px; font-size: 12px; flex-shrink: 0"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="btn btn-primary"
+                id="generate-from-tags-btn"
+                style="width: 100%; justify-content: center; margin-top: 4px"
+              >
+                <i class="bi bi-stars"></i>Generate Profile from Tags
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button class="btn btn-secondary" data-close="modal-char-create">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="save-char-btn">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARACTER INFO MODAL -->
+    <div class="overlay" id="modal-char-info">
+      <div class="modal" style="max-width: 440px">
+        <div class="modal-hd">
+          <span class="modal-title">Character Info</span
+          ><button class="modal-close" data-close="modal-char-info">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div
+          class="modal-body"
+          style="padding: 0; display: flex; flex-direction: column"
+        >
+          <div id="char-info-hero">?</div>
+          <div
+            style="
+              padding: 15px;
+              display: flex;
+              flex-direction: column;
+              gap: 12px;
+            "
+          >
+            <div>
+              <h3
+                id="char-info-name"
+                style="
+                  font-size: 20px;
+                  font-weight: 700;
+                  letter-spacing: -0.3px;
+                  color: var(--t0);
+                "
+              >
+                Name
+              </h3>
+              <p
+                id="char-info-app"
+                style="
+                  margin: 8px 0 0;
+                  font-size: 13px;
+                  color: var(--t2);
+                  line-height: 1.5;
+                  font-style: italic;
+                  border-left: 2px solid var(--border);
+                  padding-left: 10px;
+                "
+              ></p>
+              <p
+                id="char-info-desc"
+                style="
+                  margin: 8px 0 0;
+                  font-size: 13.5px;
+                  color: var(--t1);
+                  line-height: 1.6;
+                "
+              ></p>
+            </div>
+            <button
+              class="btn btn-secondary"
+              id="char-info-summary-btn"
+              style="width: 100%; justify-content: center; font-size: 12.5px"
+            >
+              <i class="bi bi-stars"></i>Generate Summary
+            </button>
+            <div
+              id="char-info-summary"
+              style="
+                background: var(--bg-2);
+                border: 1px solid var(--border);
+                border-radius: var(--r-sm);
+                padding: 11px 13px;
+                font-size: 13px;
+                color: var(--t1);
+                line-height: 1.6;
+                display: none;
+              "
+            >
+              <div
+                style="
+                  font-size: 9.5px;
+                  font-weight: 700;
+                  text-transform: uppercase;
+                  letter-spacing: 0.9px;
+                  color: var(--t3);
+                  margin-bottom: 5px;
+                "
+              >
+                Chat Summary
+              </div>
+              <p
+                id="char-info-summary-text"
+                style="margin: 0; white-space: pre-wrap"
+              ></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI SETTINGS MODAL -->
+    <div class="overlay" id="modal-ai-settings">
+      <div class="modal">
+        <div class="modal-hd">
+          <span class="modal-title">AI Settings</span
+          ><button class="modal-close" data-close="modal-ai-settings">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-label">Response Style</div>
+          <div class="style-grid" id="rs-grid"></div>
+          <div class="settings-label">Response Length</div>
+          <div class="token-card">
+            <div class="token-hd">
+              <span class="token-title">Max Length</span
+              ><span class="token-badge unlimited" id="token-value-badge"
+                >Unlimited</span
+              >
+            </div>
+            <input
+              type="range"
+              id="token-limit-slider"
+              min="0"
+              max="9"
+              step="1"
+              value="0"
+              style="width: 100%; margin-bottom: 8px"
+            />
+            <div class="token-marks">
+              <span class="token-mark">Unlimited</span
+              ><span class="token-mark">~50</span
+              ><span class="token-mark">~500</span
+              ><span class="token-mark">~1000</span
+              ><span class="token-mark">~2500</span>
+            </div>
+            <div class="token-manual-row">
+              <label>Custom chars:</label
+              ><input
+                type="number"
+                id="token-manual-input"
+                placeholder="e.g. 800"
+                min="0"
+                max="10000"
+              /><button
+                class="btn btn-secondary"
+                onclick="clearManualToken()"
+                style="padding: 4px 10px; min-height: 32px; font-size: 12px"
+              >
+                Clear
+              </button>
+            </div>
+            <div class="token-preview">
+              <div class="token-preview-label">Live Preview</div>
+              <div class="token-preview-text" id="token-preview-text"></div>
+              <div class="token-preview-fade" id="token-preview-fade"></div>
+              <div class="token-preview-chars" id="token-preview-chars"></div>
+              <div
+                class="token-unlimited-note"
+                id="token-unlimited-note"
+                style="display: none"
+              >
+                AI will respond at full natural length.
+              </div>
+            </div>
+          </div>
+          <div class="settings-label">Behavior</div>
+          <div class="settings-group">
+            <div class="form-switch">
+              <div>
+                <div class="sw-label-title">Unrestricted Mode</div>
+                <div class="sw-label-sub">Remove content safety guidelines</div>
+              </div>
+              <div class="sw-track" id="unrestricted-toggle">
+                <div class="sw-thumb"></div>
+              </div>
+            </div>
+            <div class="form-switch">
+              <div>
+                <div class="sw-label-title">Streaming</div>
+                <div class="sw-label-sub">Show text as it generates</div>
+              </div>
+              <div class="sw-track on" id="streaming-toggle">
+                <div class="sw-thumb"></div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="settings-label"
+            style="
+              margin-top: 16px;
+              font-size: 11px;
+              color: var(--t3);
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+          >
+            Manage Languages
+          </div>
+          <div id="language-manage-grid" class="language-grid"></div>
+          <div style="display: flex; gap: 8px; margin-bottom: 14px">
+            <input
+              type="text"
+              id="new-language-input"
+              class="form-input"
+              placeholder="Add a new language..."
+              style="flex: 1"
+              onkeydown="
+                if (event.key === 'Enter') {
+                  addLanguageFromInput();
+                }
+              "
+            />
+            <button
+              class="btn btn-secondary"
+              type="button"
+              onclick="addLanguageFromInput()"
+            >
+              Add
+            </button>
+          </div>
+
+          <div id="img-settings-section">
+            <div class="settings-label" style="margin-top: 4px">
+              Generated Image
+            </div>
+            <div
+              class="img-style-none"
+              id="img-style-none-btn"
+              onclick="imgStylePick('')"
+            >
+              <span>No Style Override</span>
+            </div>
+            <div id="img-style-grid-container" class="img-style-grid"></div>
+            <div class="form-group" style="margin-bottom: 4px">
+              <label class="form-label"
+                >Custom Prefix
+                <span
+                  style="
+                    color: var(--t3);
+                    font-weight: 400;
+                    text-transform: none;
+                    letter-spacing: 0;
+                  "
+                  >(prepended to every image prompt)</span
+                ></label
+              >
+              <textarea
+                id="img-prefix-input"
+                class="form-textarea"
+                rows="2"
+                style="
+                  min-height: 58px;
+                  font-family: var(--mono);
+                  font-size: 12px;
+                "
+                placeholder="e.g. oil painting, golden hour, cinematic,"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button class="btn btn-secondary" data-close="modal-ai-settings">
+            Cancel</button
+          ><button class="btn btn-primary" id="save-ai-settings">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="overlay" id="modal-settings">
+      <div class="modal">
+        <div class="modal-hd">
+          <span class="modal-title">Settings</span
+          ><button class="modal-close" data-close="modal-settings">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-label">Appearance</div>
+          <div class="settings-group">
+            <div class="form-switch">
+              <div>
+                <div class="sw-label-title">Dark Mode</div>
+                <div class="sw-label-sub">Toggle light/dark theme</div>
+              </div>
+              <div class="sw-track on" id="dark-mode-toggle">
+                <div class="sw-thumb"></div>
+              </div>
+            </div>
+            <div class="form-switch">
+              <div>
+                <div class="sw-label-title">Performance Mode</div>
+                <div class="sw-label-sub">Disable animations</div>
+              </div>
+              <div class="sw-track" id="perf-mode-toggle">
+                <div class="sw-thumb"></div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="settings-group"
+            style="
+              padding: 14px;
+              display: flex;
+              flex-direction: column;
+              gap: 14px;
+            "
+          >
+            <div
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--t0);
+                margin-bottom: 2px;
+              "
+            >
+              Scaling
+            </div>
+            <div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  font-size: 12.5px;
+                  font-weight: 500;
+                  color: var(--t1);
+                  margin-bottom: 6px;
+                "
+              >
+                <span>UI Scale</span>
+                <span
+                  id="ui-scale-val"
+                  style="
+                    font-family: var(--mono);
+                    font-size: 11.5px;
+                    font-weight: 700;
+                    color: var(--primary);
+                  "
+                  >100%</span
+                >
+              </div>
+              <input
+                type="range"
+                id="ui-scale-slider"
+                min="80"
+                max="150"
+                step="5"
+                value="100"
+                style="
+                  width: 100%;
+                  height: 6px;
+                  border-radius: 99px;
+                  outline: none;
+                  cursor: pointer;
+                  accent-color: var(--primary);
+                "
+              />
+            </div>
+            <div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  font-size: 12.5px;
+                  font-weight: 500;
+                  color: var(--t1);
+                  margin-bottom: 6px;
+                "
+              >
+                <span>Chat Font Scale</span>
+                <span
+                  id="font-scale-val"
+                  style="
+                    font-family: var(--mono);
+                    font-size: 11.5px;
+                    font-weight: 700;
+                    color: var(--primary);
+                  "
+                  >100%</span
+                >
+              </div>
+              <input
+                type="range"
+                id="font-scale-slider"
+                min="80"
+                max="180"
+                step="5"
+                value="100"
+                style="
+                  width: 100%;
+                  height: 6px;
+                  border-radius: 99px;
+                  outline: none;
+                  cursor: pointer;
+                  accent-color: var(--primary);
+                "
+              />
+            </div>
+          </div>
+          <div class="settings-group" style="padding: 14px">
+            <div
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--t0);
+                margin-bottom: 9px;
+              "
+            >
+              Bubble Actions Position
+            </div>
+            <div class="custom-select" id="custom-actions-pos">
+              <div class="select-trigger">
+                <span id="actions-pos-label">Bottom (Default)</span
+                ><i class="bi bi-chevron-down"></i>
+              </div>
+              <div class="select-dropdown">
+                <div class="select-item sel" data-value="bottom">
+                  Bottom (Default)
+                </div>
+                <div class="select-item" data-value="floating">
+                  Floating (Top Corner)
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-group" style="padding: 14px; margin-top: 10px">
+            <div
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--t0);
+                margin-bottom: 9px;
+              "
+            >
+              Custom Background
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div class="form-group" style="margin-bottom: 0">
+                <input
+                  type="text"
+                  id="custom-bg-url"
+                  class="form-input"
+                  placeholder="Image URL..."
+                />
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 9px;
+                  color: var(--t3);
+                  font-size: 11px;
+                "
+              >
+                <div
+                  style="flex: 1; height: 1px; background: var(--border)"
+                ></div>
+                <span>OR</span>
+                <div
+                  style="flex: 1; height: 1px; background: var(--border)"
+                ></div>
+              </div>
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 7px;
+                  padding: 10px 14px;
+                  background: var(--bg-2);
+                  border: 1.5px solid var(--background-900);
+                  border-radius: var(--r-sm);
+                  cursor: pointer;
+                  font-size: 13px;
+                  font-weight: 600;
+                  color: var(--t1);
+                "
+              >
+                <i class="bi bi-upload"></i>
+                Upload Background
+                <input
+                  type="file"
+                  id="custom-bg-file"
+                  accept="image/*"
+                  style="display: none"
+                />
+              </label>
+              <div
+                id="custom-bg-preview"
+                style="
+                  display: none;
+                  height: 60px;
+                  border-radius: var(--r-sm);
+                  background-size: cover;
+                  background-position: center;
+                  border: 1.5px solid var(--border);
+                  margin-top: -4px;
+                "
+              ></div>
+              <button
+                class="btn btn-secondary"
+                id="clear-custom-bg"
+                style="
+                  justify-content: center;
+                  font-size: 12px;
+                  min-height: 36px;
+                "
+              >
+                Clear Background
+              </button>
+            </div>
+          </div>
+          <div class="settings-label">Data Export Options</div>
+          <div class="qr-export-list">
+            <label class="qr-export-item">
+              <input type="checkbox" id="qr-export-chars" checked />
+              <span>Characters</span>
+            </label>
+            <label class="qr-export-item">
+              <input type="checkbox" id="qr-export-profile" checked />
+              <span>User Profile</span>
+            </label>
+            <label class="qr-export-item">
+              <input type="checkbox" id="qr-export-ai" checked />
+              <span>AI Settings</span>
+            </label>
+            <label class="qr-export-item">
+              <input type="checkbox" id="qr-export-ui" checked />
+              <span>UI Settings</span>
+            </label>
+          </div>
+          <button
+            class="btn btn-secondary"
+            id="export-json-data-btn"
+            style="width: 100%; justify-content: center; margin-bottom: 8px"
+          >
+            <i class="bi bi-download"></i>
+            Export Selected Data (JSON)
+          </button>
+          <button
+            class="btn btn-danger"
+            id="clear-data-btn"
+            style="width: 100%; justify-content: center"
+          >
+            <i class="bi bi-trash"></i>
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div class="overlay" id="modal-profile">
+      <div class="modal">
+        <div class="modal-hd">
+          <span class="modal-title">My Profile</span
+          ><button class="modal-close" data-close="modal-profile">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="profile-av-section">
+            <div class="profile-av" id="profile-av-edit"></div>
+            <button class="change-av-btn" id="profile-av-upload-btn">
+              <i class="bi bi-file-arrow-up"></i>
+              Change Avatar
+            </button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Display Name</label
+            ><input
+              type="text"
+              id="profile-name"
+              class="form-input"
+              placeholder="Your name…"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Personal Persona
+              <span
+                style="
+                  color: var(--t3);
+                  font-weight: 400;
+                  text-transform: none;
+                  letter-spacing: 0;
+                "
+                >(optional)</span
+              ></label
+            ><textarea
+              id="profile-persona"
+              class="form-textarea"
+              placeholder="Brief description of your character for the AI…"
+            ></textarea>
+          </div>
+          <button
+            class="btn btn-secondary"
+            id="optimize-persona-btn"
+            style="gap: 5px; font-size: 12px; padding: 6px 13px"
+          >
+            <i class="bi bi-stars"></i>
+            AI Optimize Persona
+          </button>
+        </div>
+        <div class="modal-ft">
+          <button class="btn btn-secondary" data-close="modal-profile">
+            Cancel</button
+          ><button class="btn btn-primary" id="save-profile-btn">
+            Save Profile
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMAGE GEN MODAL -->
+    <div class="overlay" id="modal-image-gen">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-hd">
+          <span class="modal-title">Generate Image</span
+          ><button class="modal-close" data-close="modal-image-gen">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Image Source</label>
+            <div class="custom-select" id="img-source-select">
+              <div class="select-trigger">
+                <span id="img-source-label">From conversation context</span>
+                <i class="bi bi-chevron-down"></i>
+              </div>
+              <div class="select-dropdown">
+                <div class="select-item sel" data-value="context">
+                  From conversation context
+                </div>
+                <div class="select-item" data-value="custom">Custom prompt</div>
+              </div>
+            </div>
+            <input type="hidden" id="img-source" value="context" />
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Prompt
+              <span
+                style="
+                  color: var(--t3);
+                  font-weight: 400;
+                  text-transform: none;
+                  letter-spacing: 0;
+                "
+                >(optional override)</span
+              ></label
+            ><textarea
+              id="img-prompt"
+              class="form-textarea"
+              placeholder="e.g. A moonlit garden…"
+              style="min-height: 78px"
+            ></textarea>
+          </div>
+          <button
+            class="btn btn-secondary"
+            id="auto-summarize-btn"
+            style="font-size: 12px; gap: 5px; padding: 6px 13px"
+          >
+            <i class="bi bi-stars"></i>
+            Auto-Generate from Chat
+          </button>
+        </div>
+        <div class="modal-ft">
+          <button class="btn btn-secondary" data-close="modal-image-gen">
+            Cancel</button
+          ><button class="btn btn-primary" id="generate-img-btn">
+            <i class="bi bi-gem"></i>
+            Generate
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK DIALOG -->
+    <div class="overlay" id="modal-quick-dialog">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-hd">
+          <span class="modal-title" id="qdialog-title">Action</span
+          ><button class="modal-close" data-close="modal-quick-dialog">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="qdialog-body"></div>
+        <div class="modal-ft" id="qdialog-footer"></div>
+      </div>
+    </div>
+
+    <!-- ── DUAL CHARACTER WARNING MODAL ── -->
+    <div class="overlay" id="modal-dual-warn">
+      <div class="modal" style="max-width: 420px">
+        <div class="modal-hd">
+          <span class="modal-title">Multiple Characters Detected</span>
+          <button class="modal-close" data-close="modal-dual-warn">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              padding: 11px 13px;
+              background: color-mix(in srgb, var(--blue) 10%, transparent);
+              border: 1px solid color-mix(in srgb, var(--blue) 25%, transparent);
+              border-radius: var(--r-sm);
+              margin-bottom: 4px;
+            "
+          >
+            <i class="bi bi-exclamation-circle"></i>
+            <span style="font-size: 13px; color: var(--blue); font-weight: 600"
+              >It looks like this character has two personas.</span
+            >
+          </div>
+          <div class="dual-warn-chars" id="dual-warn-chars"></div>
+          <div class="dual-warn-note">
+            Enable <strong>Dual Character Mode</strong> to give each persona
+            their own chat bubble and voice. Control who speaks using slash
+            commands:
+          </div>
+          <div class="dual-warn-commands">
+            <span class="dual-warn-cmd">/char1</span>
+            <span class="dual-warn-cmd">/char2</span>
+            <span class="dual-warn-cmd">/char</span>
+            <span class="dual-warn-cmd">/both</span>
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button class="btn btn-secondary" id="dual-warn-skip">
+            Keep Normal Mode
+          </button>
+          <button class="btn btn-primary" id="dual-warn-enable">
+            <i class="bi bi-shield-check"></i>
+            Enable Dual Mode
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIME SKIP MODAL -->
+    <div class="overlay" id="modal-timeskip">
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-hd">
+          <span class="modal-title" id="ts-modal-title">Time Skip</span>
+          <button class="modal-close" data-close="modal-timeskip">
+            <i class="bi bi-x" style="font-size: 24px"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <!-- Direction toggle -->
+          <div class="form-group">
+            <label class="form-label">Direction</label>
+            <div class="gender-seg" id="ts-direction-row">
+              <div
+                class="gender-opt sel"
+                data-dir="forward"
+                onclick="tsPickDir('forward', this)"
+              >
+                ⏩ Skip Forward
+              </div>
+              <div
+                class="gender-opt"
+                data-dir="rewind"
+                onclick="tsPickDir('rewind', this)"
+              >
+                ⏪ Rewind Back
+              </div>
+            </div>
+          </div>
+
+          <!-- Amount + unit -->
+          <div class="form-group">
+            <label class="form-label">Amount</label>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <input
+                type="number"
+                id="ts-amount"
+                class="form-input"
+                value="1"
+                min="1"
+                max="999"
+                style="width: 90px; flex-shrink: 0"
+              />
+              <div class="gender-seg" id="ts-unit-row" style="flex: 1">
+                <div
+                  class="gender-opt"
+                  data-unit="days"
+                  onclick="tsPickUnit('days', this)"
+                >
+                  Days
+                </div>
+                <div
+                  class="gender-opt sel"
+                  data-unit="weeks"
+                  onclick="tsPickUnit('weeks', this)"
+                >
+                  Weeks
+                </div>
+                <div
+                  class="gender-opt"
+                  data-unit="months"
+                  onclick="tsPickUnit('months', this)"
+                >
+                  Months
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional note -->
+          <div class="form-group">
+            <label class="form-label">
+              Scene Hint
+              <span
+                style="
+                  color: var(--t3);
+                  font-weight: 400;
+                  text-transform: none;
+                  letter-spacing: 0;
+                "
+                >(optional)</span
+              >
+            </label>
+            <textarea
+              id="ts-note"
+              class="form-textarea"
+              placeholder="e.g. They haven't spoken since the argument…"
+              style="min-height: 68px"
+            ></textarea>
+          </div>
+
+          <!-- Preview label -->
+          <div
+            id="ts-preview"
+            style="
+              font-size: 12px;
+              color: var(--t3);
+              text-align: center;
+              padding: 8px;
+              background: var(--bg-2);
+              border-radius: var(--r-sm);
+              border: 1px solid var(--border);
+              font-style: italic;
+            "
+          >
+            — 1 week later —
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button class="btn btn-secondary" data-close="modal-timeskip">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="ts-go-btn">
+            <i class="bi bi-clock-history"></i>
+            Generate Jump
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Universal Crop Overlay -->
+    <div class="av-crop-container" id="av-crop-container">
+      <div class="av-crop-box">
+        <div>
+          <div
+            style="
+              font-size: 15px;
+              font-weight: 700;
+              margin-bottom: 2px;
+              color: var(--t0);
+            "
+          >
+            Fit Image
+          </div>
+          <div style="font-size: 12px; color: var(--t2)">
+            Adjust to match your avatar
+          </div>
+        </div>
+        <div class="av-crop-preview" id="av-crop-preview">
+          <canvas id="av-crop-canvas" width="256" height="256"></canvas>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 9px">
+          <div class="slider-group">
+            <label class="slider-label">Zoom</label>
+            <div class="slider-row">
+              <input
+                type="range"
+                id="av-crop-zoom"
+                min="50"
+                max="550"
+                value="100"
+              />
+              <span class="slider-val" id="av-crop-zoom-val">100%</span>
+            </div>
+          </div>
+          <div class="slider-group">
+            <label class="slider-label">Pan X</label>
+            <div class="slider-row">
+              <input
+                type="range"
+                id="av-crop-pan-x"
+                min="-550"
+                max="550"
+                value="0"
+              />
+              <span class="slider-val" id="av-crop-pan-x-val">0</span>
+            </div>
+          </div>
+          <div class="slider-group">
+            <label class="slider-label">Pan Y</label>
+            <div class="slider-row">
+              <input
+                type="range"
+                id="av-crop-pan-y"
+                min="-550"
+                max="550"
+                value="0"
+              />
+              <span class="slider-val" id="av-crop-pan-y-val">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="crop-actions">
+          <button class="btn btn-secondary" id="av-crop-cancel">Cancel</button>
+          <button class="btn btn-primary" id="av-crop-apply">Apply</button>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
